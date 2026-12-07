@@ -1,0 +1,1 @@
+{% load static %}<img src="{% if device.img %}{{ device.img.url }}{% else %}{% static 'shop/img/no-image.svg' %}{% endif %}" onerror="this.onerror=null;this.src='{% static 'shop/img/no-image.svg' %}'" alt="{{ device.name }}" class="{{ css_class }}" loading="lazy">

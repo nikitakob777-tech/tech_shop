@@ -1,0 +1,84 @@
+{% extends "shop/base.html" %}
+{% block title %}Админ панель — SDN{% endblock %}
+{% block content %}
+<div class="container mt-5">
+  <h1 class="mb-4 text-center admin-title">Админ панель</h1>
+
+  <div class="row g-3 mb-5">
+    <div class="col-md-4"><button class="btn btn-outline-primary btn-lg w-100" data-bs-toggle="modal" data-bs-target="#typeModal">Добавить тип</button></div>
+    <div class="col-md-4"><button class="btn btn-outline-primary btn-lg w-100" data-bs-toggle="modal" data-bs-target="#brandModal">Добавить бренд</button></div>
+    <div class="col-md-4"><button class="btn btn-outline-primary btn-lg w-100" data-bs-toggle="modal" data-bs-target="#deviceModal">Добавить товар</button></div>
+  </div>
+
+  <h3 class="spec-title mb-4">Товары в магазине:</h3>
+  <div class="row g-4">
+    {% for d in devices %}
+      <div class="col-md-4">
+        <div class="card p-3 text-center h-100">
+          {% include "shop/_image.html" with device=d css_class="device-thumb" %}
+          <h5 class="device-title mt-3">{{ d.name }}</h5>
+          <p class="text-success fs-4">{{ d.price|floatformat:"0g" }} ₽</p>
+          <form method="post" action="{% url 'admin_device_delete' d.id %}" class="mt-auto"
+                onsubmit="return confirm('Точно удалить товар?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-sm w-100">Удалить товар</button>
+          </form>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-muted">Пока нет ни одного товара.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="modal fade" id="typeModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <form method="post" action="{% url 'admin_type_create' %}">{% csrf_token %}
+      <div class="modal-header"><h5 class="modal-title">Добавить тип</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Закрыть"></button></div>
+      <div class="modal-body">{% include "shop/_form_fields.html" with form=type_form %}</div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">Закрыть</button><button type="submit" class="btn btn-outline-success">Добавить</button></div>
+    </form>
+  </div></div>
+</div>
+
+<div class="modal fade" id="brandModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <form method="post" action="{% url 'admin_brand_create' %}">{% csrf_token %}
+      <div class="modal-header"><h5 class="modal-title">Добавить бренд</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Закрыть"></button></div>
+      <div class="modal-body">{% include "shop/_form_fields.html" with form=brand_form %}</div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">Закрыть</button><button type="submit" class="btn btn-outline-success">Добавить</button></div>
+    </form>
+  </div></div>
+</div>
+
+<div class="modal fade" id="deviceModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable"><div class="modal-content">
+    <form method="post" action="{% url 'admin_device_create' %}" enctype="multipart/form-data">{% csrf_token %}
+      <div class="modal-header"><h5 class="modal-title">Добавить товар</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Закрыть"></button></div>
+      <div class="modal-body">
+        {% include "shop/_form_fields.html" with form=device_form %}
+        <hr>
+        <button type="button" class="btn btn-outline-primary mb-3" id="addInfo">Добавить новое свойство</button>
+        <div id="infoRows"></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">Закрыть</button><button type="submit" class="btn btn-outline-success">Добавить</button></div>
+    </form>
+  </div></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Динамические строки «характеристика / значение»
+  document.getElementById('addInfo').addEventListener('click', () => {
+    const row = document.createElement('div');
+    row.className = 'row g-2 mb-2';
+    row.innerHTML =
+      '<div class="col-5"><input class="form-control" name="info_title" placeholder="Название свойства"></div>' +
+      '<div class="col-5"><input class="form-control" name="info_description" placeholder="Описание свойства"></div>' +
+      '<div class="col-2"><button type="button" class="btn btn-outline-danger w-100" aria-label="Удалить свойство">×</button></div>';
+    row.querySelector('button').addEventListener('click', () => row.remove());
+    document.getElementById('infoRows').appendChild(row);
+  });
+</script>
+{% endblock %}

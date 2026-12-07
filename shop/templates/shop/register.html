@@ -1,0 +1,18 @@
+{% extends "shop/base.html" %}
+{% block title %}Регистрация — SDN{% endblock %}
+{% block content %}
+<div class="container d-flex justify-content-center mt-5">
+  <div class="card p-4 auth-card w-100" style="max-width: 560px;">
+    <h2 class="text-center mb-4 spec-title">Регистрация</h2>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% include "shop/_form_fields.html" %}
+      <div class="d-flex justify-content-between align-items-center mt-4">
+        <div class="small">Есть аккаунт? <a href="{% url 'login' %}">Войдите!</a></div>
+        <button type="submit" class="btn btn-outline-success btn-lg">Зарегистрироваться</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

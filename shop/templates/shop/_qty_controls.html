@@ -1,0 +1,19 @@
+{# Кнопки «В корзину» или −/+ . Ожидает: device_id, quantity, next #}
+{% if quantity == 0 %}
+  <form method="post" action="{% url 'basket_add' device_id %}">
+    {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="btn btn-success fw-bold {{ btn_class }}">В корзину</button>
+  </form>
+{% else %}
+  <div class="d-flex align-items-center justify-content-center gap-3">
+    <form method="post" action="{% url 'basket_remove_one' device_id %}">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="btn btn-outline-danger btn-sm fw-bold px-3" aria-label="Убрать один">−</button>
+    </form>
+    <span class="fw-bold fs-4 text-warning">{{ quantity }}</span>
+    <form method="post" action="{% url 'basket_add' device_id %}">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="btn btn-outline-success btn-sm fw-bold px-3" aria-label="Добавить ещё">+</button>
+    </form>
+  </div>
+{% endif %}

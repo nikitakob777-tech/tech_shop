@@ -1,0 +1,50 @@
+{% extends "shop/base.html" %}
+{% block title %}Корзина — SDN{% endblock %}
+{% block content %}
+<div class="container mt-5">
+  {% if not items %}
+    <div class="text-center mt-5">
+      <h2 class="text-muted">Корзина пуста</h2>
+      <p>Добавьте товары из каталога</p>
+      <a href="{% url 'shop' %}" class="btn btn-outline-success btn-lg">Перейти в каталог</a>
+    </div>
+  {% else %}
+    <h1 class="mb-4 text-center spec-title">Корзина</h1>
+    {% for item in items %}
+      <div class="card p-3 mb-3">
+        <div class="row align-items-center g-3">
+          <div class="col-4 col-md-2 text-center">
+            {% include "shop/_image.html" with device=item.device css_class="basket-thumb" %}
+          </div>
+          <div class="col-8 col-md-4">
+            <a href="{% url 'device' item.device.id %}" class="text-decoration-none"><h4 class="device-title m-0">{{ item.device.name }}</h4></a>
+            <p class="mt-2 mb-0">{{ item.device.price|floatformat:"0g" }} ₽ за шт.</p>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="d-flex align-items-center justify-content-center gap-3">
+              <form method="post" action="{% url 'basket_remove_one' item.device.id %}">{% csrf_token %}
+                <button class="btn btn-outline-danger btn-sm fw-bold px-3" aria-label="Убрать один">−</button></form>
+              <span class="fw-bold fs-5 text-warning">{{ item.quantity }}</span>
+              <form method="post" action="{% url 'basket_add' item.device.id %}">{% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'basket' %}">
+                <button class="btn btn-outline-success btn-sm fw-bold px-3" aria-label="Добавить ещё">+</button></form>
+            </div>
+          </div>
+          <div class="col-6 col-md-3 text-end">
+            <h4 class="text-warning">{{ item.subtotal|floatformat:"0g" }} ₽</h4>
+            <form method="post" action="{% url 'basket_remove_all' item.device.id %}">{% csrf_token %}
+              <button class="btn btn-danger btn-sm">Удалить</button></form>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+
+    <div class="text-end mt-4">
+      <h3 class="mb-2">Товаров: {{ total_count }} шт.</h3>
+      <h2 class="total">Итого: {{ total_price|floatformat:"0g" }} ₽</h2>
+      <button class="btn btn-success btn-lg mt-3 px-5 fw-bold" disabled>Оформить заказ</button>
+      <p class="small text-muted mt-2">Учебный макет: оформление заказа не реализовано.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
